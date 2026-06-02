@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tilitoimisto Outreach</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3354;
+    --accent: #4f7cff;
+    --accent-hover: #6b93ff;
+    --text: #e4e8f7;
+    --text-muted: #7b82a8;
+    --success: #3ecf8e;
+    --error: #ff5c6a;
+    --warn: #f5a623;
+    --radius: 8px;
+    --font: 'Inter', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  header .badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  header .local-note {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: grid;
+    gap: 24px;
+  }
+
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  section h2 {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: 2fr 1fr 2fr 2fr; gap: 12px; }
+
+  label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+
+  input[type="text"], input[type="number"], input[type="email"], input[type="password"], textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 8px 12px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+
+  textarea { resize: vertical; }
+
+  .hint { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+
+  .chip {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-family: monospace;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-right: 4px;
+  }
+  .chip:hover { background: var(--border); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .actions { display: flex; gap: 10px; margin-top: 20px; align-items: center; }
+
+  /* Preview box */
+  #preview-box {
+    display: none;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  #preview-box.visible { display: block; }
+  #preview-subject { font-weight: 600; margin-bottom: 8px; font-size: 13px; }
+  #preview-body { white-space: pre-wrap; font-size: 13px; color: var(--text); }
+  .preview-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+
+  /* Status table */
+  #status-section { display: none; }
+  #status-section.visible { display: block; }
+
+  .status-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .status-table th {
+    text-align: left;
+    padding: 8px 12px;
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .status-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .status-table tr:last-child td { border-bottom: none; }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .status-pending  { background: rgba(123,130,168,0.15); color: var(--text-muted); }
+  .status-sending  { background: rgba(79,124,255,0.15);  color: var(--accent); }
+  .status-sent     { background: rgba(62,207,142,0.15);  color: var(--success); }
+  .status-failed   { background: rgba(255,92,106,0.15);  color: var(--error); }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .dot.pulse { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.3 } }
+
+  .error-detail { font-size: 11px; color: var(--error); margin-top: 3px; }
+  .msg-id { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-family: monospace; }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  #countdown {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Tilitoimisto Outreach</h1>
+  <span class="badge">Cold Email</span>
+  <span class="local-note">🔒 Local tool — credentials never stored</span>
+</header>
+
+<main>
+
+  <!-- SMTP CONFIG -->
+  <section>
+    <h2>SMTP Configuration</h2>
+    <div class="grid-4">
+      <div>
+        <label for="smtp-host">Host</label>
+        <input type="text" id="smtp-host" placeholder="smtp.gmail.com">
+      </div>
+      <div>
+        <label for="smtp-port">Port</label>
+        <input type="number" id="smtp-port" value="465" min="1" max="65535">
+      </div>
+      <div>
+        <label for="smtp-user">Email (sender)</label>
+        <input type="email" id="smtp-user" placeholder="you@example.com">
+      </div>
+      <div>
+        <label for="smtp-pass">App Password</label>
+        <input type="password" id="smtp-pass" placeholder="xxxx xxxx xxxx xxxx" autocomplete="off">
+      </div>
+    </div>
+    <p class="hint">Gmail: use an <strong>App Password</strong> (requires 2FA) — host <code>smtp.gmail.com</code>, port <code>465</code>. Port <code>587</code> uses STARTTLS.</p>
+  </section>
+
+  <!-- RECIPIENTS -->
+  <section>
+    <h2>Recipients</h2>
+    <label for="recipients">Paste one per line — format: <code>email,Name,Company</code></label>
+    <textarea id="recipients" rows="6" placeholder="matti@acme.fi,Matti,Acme Oy&#10;liisa@beta.fi,Liisa,Beta Ltd&#10;solo@gamma.fi"></textarea>
+    <p class="hint">Name and Company are optional. Missing fields render as blank in <code>{{name}}</code> / <code>{{company}}</code>.</p>
+  </section>
+
+  <!-- TEMPLATE -->
+  <section>
+    <h2>Email Template <span style="font-size:11px;font-weight:400;margin-left:8px;color:var(--text-muted)">(auto-saved)</span></h2>
+    <div style="margin-bottom:12px">
+      <label for="tpl-subject">Subject</label>
+      <input type="text" id="tpl-subject" placeholder="Hei {{name}} — kysymys kirjanpidosta">
+    </div>
+    <div>
+      <label for="tpl-body">Body</label>
+      <textarea id="tpl-body" rows="10" placeholder="Hei {{name}},&#10;&#10;Olemme erikoistuneet {{company}} kaltaisten yritysten kirjanpitoon..."></textarea>
+    </div>
+    <div style="margin-top:10px">
+      Variables:
+      <span class="chip" onclick="insertVar('{{name}}')">{{name}}</span>
+      <span class="chip" onclick="insertVar('{{company}}')">{{company}}</span>
+    </div>
+
+    <!-- PREVIEW -->
+    <div style="margin-top:16px">
+      <button class="btn btn-secondary" id="btn-preview" onclick="togglePreview()">👁 Preview (first recipient)</button>
+    </div>
+    <div id="preview-box">
+      <div class="preview-label">Subject</div>
+      <div id="preview-subject"></div>
+      <div class="preview-label" style="margin-top:12px">Body</div>
+      <div id="preview-body"></div>
+    </div>
+  </section>
+
+  <!-- SEND -->
+  <section>
+    <h2>Send</h2>
+    <p style="color:var(--text-muted);font-size:13px">Sends one email at a time with a <strong>5-second delay</strong> between recipients to avoid spam filters.</p>
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-send" onclick="startSend()">▶ Start Sending</button>
+      <span id="countdown"></span>
+    </div>
+    <div class="progress-bar" id="progress-bar" style="display:none">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </section>
+
+  <!-- STATUS -->
+  <section id="status-section">
+    <h2>Send Status</h2>
+    <table class="status-table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Name</th>
+          <th>Company</th>
+          <th>Status</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody id="status-body"></tbody>
+    </table>
+  </section>
+
+</main>
+
+<script>
+  // ── Template persistence ────────────────────────────────────────────────────
+  const STORAGE_KEY = 'outreach.template';
+
+  function saveTemplate() {
+    const data = { subject: el('tpl-subject').value, body: el('tpl-body').value };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function loadTemplate() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data.subject) el('tpl-subject').value = data.subject;
+      if (data.body)    el('tpl-body').value    = data.body;
+    } catch (_) {}
+  }
+
+  el('tpl-subject').addEventListener('input', saveTemplate);
+  el('tpl-body').addEventListener('input', saveTemplate);
+  loadTemplate();
+
+  // ── Helpers ─────────────────────────────────────────────────────────────────
+  function el(id) { return document.getElementById(id); }
+
+  function render(tmpl, vars) {
+    return tmpl.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => (vars[k] != null ? vars[k] : ''));
+  }
+
+  function parseRecipients(raw) {
+    return raw.split('\n')
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map(line => {
+        const parts = line.split(',').map(s => s.trim());
+        return { email: parts[0] || '', name: parts[1] || '', company: parts[2] || '' };
+      })
+      .filter(r => r.email);
+  }
+
+  function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
+
+  // ── Variable insertion ───────────────────────────────────────────────────────
+  function insertVar(variable) {
+    const ta = el('tpl-body');
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const text = ta.value;
+    ta.value = text.slice(0, start) + variable + text.slice(end);
+    ta.selectionStart = ta.selectionEnd = start + variable.length;
+    ta.focus();
+    saveTemplate();
+  }
+
+  // ── Preview ──────────────────────────────────────────────────────────────────
+  let previewVisible = false;
+
+  function togglePreview() {
+    const box = el('preview-box');
+    if (previewVisible) {
+      box.classList.remove('visible');
+      previewVisible = false;
+      el('btn-preview').textContent = '👁 Preview (first recipient)';
+      return;
+    }
+    const recipients = parseRecipients(el('recipients').value);
+    const vars = recipients.length ? recipients[0] : { name: '', company: '' };
+    const subject = render(el('tpl-subject').value, vars);
+    const body    = render(el('tpl-body').value,    vars);
+    el('preview-subject').textContent = subject || '(empty subject)';
+    el('preview-body').textContent    = body    || '(empty body)';
+    box.classList.add('visible');
+    previewVisible = true;
+    el('btn-preview').textContent = '✕ Close preview';
+  }
+
+  // ── Status table ─────────────────────────────────────────────────────────────
+  function buildStatusTable(recipients) {
+    const tbody = el('status-body');
+    tbody.innerHTML = '';
+    recipients.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      tr.id = `row-${i}`;
+      tr.innerHTML = `
+        <td>${esc(r.email)}</td>
+        <td>${esc(r.name)}</td>
+        <td>${esc(r.company)}</td>
+        <td><span class="status-badge status-pending"><span class="dot"></span> Pending</span></td>
+        <td></td>
+      `;
+      tbody.appendChild(tr);
+    });
+    el('status-section').classList.add('visible');
+  }
+
+  function setRowStatus(i, status, detail) {
+    const tr = el(`row-${i}`);
+    if (!tr) return;
+    const statusCell = tr.cells[3];
+    const detailCell = tr.cells[4];
+
+    const configs = {
+      sending: { cls: 'status-sending', pulse: true,  label: 'Sending' },
+      sent:    { cls: 'status-sent',    pulse: false, label: 'Sent'    },
+      failed:  { cls: 'status-failed',  pulse: false, label: 'Failed'  },
+    };
+    const cfg = configs[status];
+    const dotClass = cfg.pulse ? 'dot pulse' : 'dot';
+    statusCell.innerHTML = `<span class="status-badge ${cfg.cls}"><span class="${dotClass}"></span> ${cfg.label}</span>`;
+
+    if (detail && status === 'sent') {
+      detailCell.innerHTML = `<div class="msg-id">${esc(detail)}</div>`;
+    } else if (detail && status === 'failed') {
+      detailCell.innerHTML = `<div class="error-detail">${esc(detail)}</div>`;
+    }
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ── Countdown ────────────────────────────────────────────────────────────────
+  async function countdown(seconds) {
+    for (let i = seconds; i > 0; i--) {
+      el('countdown').textContent = `Next in ${i}s…`;
+      await sleep(1000);
+    }
+    el('countdown').textContent = '';
+  }
+
+  // ── Send loop ────────────────────────────────────────────────────────────────
+  async function startSend() {
+    const smtp = {
+      host: el('smtp-host').value.trim(),
+      port: el('smtp-port').value.trim(),
+      user: el('smtp-user').value.trim(),
+      pass: el('smtp-pass').value,
+    };
+    const subject = el('tpl-subject').value;
+    const body    = el('tpl-body').value;
+    const rawRecipients = el('recipients').value;
+
+    if (!smtp.host || !smtp.port || !smtp.user || !smtp.pass) {
+      alert('Fill in all SMTP fields first.');
+      return;
+    }
+    if (!subject || !body) {
+      alert('Subject and body cannot be empty.');
+      return;
+    }
+    const recipients = parseRecipients(rawRecipients);
+    if (!recipients.length) {
+      alert('No valid recipients found.');
+      return;
+    }
+
+    const btn = el('btn-send');
+    btn.disabled = true;
+    btn.textContent = '⏳ Sending…';
+
+    const progressBar = el('progress-bar');
+    const progressFill = el('progress-fill');
+    progressBar.style.display = 'block';
+    progressFill.style.width = '0%';
+
+    buildStatusTable(recipients);
+
+    for (let i = 0; i < recipients.length; i++) {
+      const recipient = recipients[i];
+      setRowStatus(i, 'sending');
+
+      // Scroll the row into view
+      el(`row-${i}`).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+      try {
+        const res = await fetch('/api/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ smtp, recipient, subject, body }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          setRowStatus(i, 'sent', data.messageId || '');
+        } else {
+          setRowStatus(i, 'failed', data.error || 'Unknown error');
+        }
+      } catch (err) {
+        setRowStatus(i, 'failed', err.message);
+      }
+
+      // Update progress
+      progressFill.style.width = `${Math.round(((i + 1) / recipients.length) * 100)}%`;
+
+      // Delay between sends (skip after last)
+      if (i < recipients.length - 1) {
+        await countdown(5);
+      }
+    }
+
+    el('countdown').textContent = '';
+    btn.disabled = false;
+    btn.textContent = '▶ Start Sending';
+  }
+</script>
+</body>
+</html>
