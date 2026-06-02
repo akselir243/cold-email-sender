@@ -1,13 +1,26 @@
 {
-  "name": "tilitoimisto-outreach",
+  "name": "cold-email-sender",
   "version": "1.0.0",
-  "description": "",
+  "description": "Self-hosted cold email outreach tool — SMTP, personalized templates, CSV recipients, no subscriptions",
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
+  "keywords": [
+    "cold-email",
+    "email-outreach",
+    "smtp",
+    "nodemailer",
+    "bulk-email",
+    "email-sender",
+    "email-marketing",
+    "self-hosted",
+    "gmail",
+    "csv-recipients",
+    "nodejs",
+    "express"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
